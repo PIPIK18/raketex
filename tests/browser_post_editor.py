@@ -106,10 +106,18 @@ def check_video_contact_navigation(page, origin):
     page.locator("#save-post").click()
     page.wait_for_url(origin + "/admin")
     post = next(p for p in site.list_admin_posts() if p["title"] == "Video launch test")
+    media_requests = []
+    def track_media(request):
+        if request.resource_type == "media":
+            media_requests.append(request.url)
+    page.on("request", track_media)
     page.goto(origin + f'/post/{post["id"]}')
-    page.wait_for_function("document.querySelector('video').readyState >= 1")
+    page.wait_for_timeout(500)
+    assert not media_requests, media_requests
     page.locator("video").evaluate("video => video.play()")
     page.wait_for_function("document.querySelector('video').currentTime > 0")
+    assert media_requests
+    page.remove_listener("request", track_media)
     page.locator("video").evaluate("video => video.pause()")
     page.goto(origin + f'/admin/posts/{post["id"]}/edit')
     page.wait_for_function("document.querySelector('video').readyState >= 1")

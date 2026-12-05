@@ -50,6 +50,7 @@ test('streams full video and uses the configured token for metadata and content'
     assert.equal(res.body(), bytes.toString());
     assert.equal(res.headers['content-type'], 'video/mp4');
     assert.equal(res.headers['content-length'], '10');
+    assert.equal(res.headers['cache-control'], 'private, max-age=3600');
     assert.equal(calls[0].auth.token, 'configured-store-token');
     assert.equal(calls[1].options.token, 'configured-store-token');
   } finally {
@@ -70,6 +71,7 @@ test('serves browser byte, open-ended, suffix and clamped ranges as 206', async 
     assert.equal(res.body(), expected);
     assert.equal(res.headers['content-length'], String(expected.length));
     assert.equal(res.headers['content-range'], `${normalized.replace('=', ' ')}/10`);
+    assert.equal(res.headers['cache-control'], 'private, max-age=3600');
     assert.equal(calls[1].options.headers.Range, normalized);
   }
 });

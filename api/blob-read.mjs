@@ -46,6 +46,7 @@ export function createBlobReadHandler({ getBlob = get, headBlob = head } = {}) {
       response.setHeader('Accept-Ranges', 'bytes');
       response.setHeader('Content-Type', metadata.contentType || 'application/octet-stream');
       if (request.method === 'HEAD') {
+        response.setHeader('Cache-Control', 'private, max-age=3600');
         response.setHeader('Content-Length', metadata.size);
         return response.status(200).end();
       }
@@ -62,11 +63,15 @@ export function createBlobReadHandler({ getBlob = get, headBlob = head } = {}) {
       if (contentRange) response.setHeader('Content-Range', contentRange);
       const length = result.headers.get('content-length');
       if (length !== null) response.setHeader('Content-Length', length);
+      // Uploads use unique filenames. Reuse successful responses in the browser
+      // instead of downloading identical media again on every page visit.
+      response.setHeader('Cache-Control', 'private, max-age=3600');
       response.status(contentRange ? 206 : 200);
       await pipeline(Readable.fromWeb(result.stream), response);
     } catch (error) {
       console.error('Private media read failed:', error);
       if (response.headersSent) return response.destroy(error);
+      response.setHeader('Cache-Control', 'private, no-store');
       response.removeHeader('Content-Length');
       response.removeHeader('Content-Range');
       return response.status(error?.name === 'BlobNotFoundError' ? 404 : 502).send('Could not load this file.');

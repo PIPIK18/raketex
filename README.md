@@ -26,7 +26,8 @@ RAKETEX is a Flask app. It is set up to run locally with SQLite/local uploads an
 In **New Post**, enter a title and category, then use **add image**, **add video**,
 or **add text** to build the post. Images and videos have their own uploads and
 previews. Videos support MP4, WebM, and OGV, with playback controls on the public
-page. Use browser-compatible encoding (such as H.264 in MP4). Drag the handle at
+page. Public-page video players request no preloading, so browsers can defer
+downloads until playback. Use browser-compatible encoding (such as H.264 in MP4). Drag the handle at
 the left of a segment to reorder it (mouse or touch), or use the up/down buttons.
 Focused drag handles also support the keyboard arrow keys. **Remove** removes
 that segment from the post. Save publishes the segments in their displayed order;
@@ -56,6 +57,12 @@ Public stores serve files directly; on Vercel, private files stream through
 buffering the whole video in memory. Reads explicitly use `BLOB_READ_WRITE_TOKEN`
 when configured, with automatic OIDC authentication as a fallback. Blob storage
 and transfer usage still count toward the connected storage plan.
+
+Successful private media responses allow browser caching for one hour, including
+partial video downloads; errors remain uncached. Viewing media consumes transfer
+and request allowances, not additional stored copies. If Vercel reports **Limits
+Exceeded**, inspect the store's Usage page for the exceeded resource and reset
+date. Delivery changes cannot remove a provider quota block.
 
 The browser SDK bundle is checked in at `assets/blob-client.js`; rebuild it after
 changing the pinned JavaScript dependency using `npm ci` and `npm run build:uploads`.
