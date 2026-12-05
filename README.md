@@ -51,8 +51,10 @@ environment variables. Both must be configured on Vercel. `vercel.json` routes
 `/api/blob-upload` to the small Node function which issues restricted upload
 tokens after verifying Flask's signed administrator authorization. Deploy the
 updated configuration, `api/` files, package manifests, and browser assets together.
-Public stores serve files directly; private files stream through Flask with
-byte-range support, without buffering the whole video in memory. Blob storage
+Public stores serve files directly; on Vercel, private files stream through
+`api/blob-read.mjs` with byte-range support for video loading and seeking, without
+buffering the whole video in memory. Reads explicitly use `BLOB_READ_WRITE_TOKEN`
+when configured, with automatic OIDC authentication as a fallback. Blob storage
 and transfer usage still count toward the connected storage plan.
 
 The browser SDK bundle is checked in at `assets/blob-client.js`; rebuild it after

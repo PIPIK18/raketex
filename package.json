@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build:uploads": "esbuild browser/blob-client.js --bundle --format=esm --minify --outfile=assets/blob-client.js",
-    "test:uploads": "node --test tests/upload-ticket.test.mjs"
+    "test:uploads": "node --test tests/upload-ticket.test.mjs tests/blob-read.test.mjs"
   },
   "dependencies": {
     "@vercel/blob": "2.8.0"

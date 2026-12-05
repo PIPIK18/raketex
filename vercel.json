@@ -21,7 +21,7 @@
     },
     {
       "src": "/blob/(.*)",
-      "dest": "/api/blob-read.mjs"
+      "dest": "/api/blob-read.mjs?pathname=$1"
     },
     {
       "src": "/(.*)",
